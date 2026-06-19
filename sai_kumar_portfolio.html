@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth scroll-pt-20">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Kumar Koduri | Network Engineer Portfolio</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        base: '#09090b', // Zinc 950
+                        surface: '#18181b', // Zinc 900
+                        surface2: '#27272a', // Zinc 800
+                        accent1: '#f59e0b', // Amber
+                        accent2: '#8b5cf6', // Violet
+                        accent3: '#f43f5e', // Rose
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP & Vanilla Tilt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            color: #fafafa;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+
+        /* Interactive Tech Grid Canvas Background */
+        #interactive-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            opacity: 0.9;
+            pointer-events: none; /* Lets clicks pass through to content */
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Bento Box Cards */
+        .bento-card {
+            background: rgba(24, 24, 27, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .bento-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        /* Shifting Text Gradient */
+        .text-gradient {
+            background: linear-gradient(135deg, #f59e0b, #f43f5e, #8b5cf6);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 5s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom selection */
+        ::selection {
+            background: rgba(139, 92, 246, 0.3);
+            color: #fff;
+        }
+
+        /* Card Hover Glow */
+        .glow-hover {
+            position: relative;
+        }
+        .glow-hover::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(to right, transparent, rgba(139, 92, 246, 0.5), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .glow-hover:hover::before {
+            opacity: 1;
+        }
+
+        /* Custom Animated Clipart SVGs */
+        @keyframes svgBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes svgFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+        @keyframes svgPacketDash { to { stroke-dashoffset: -20; } }
+        @keyframes svgPacketMove { 0% { transform: translateX(-10px); opacity: 0;} 50% { opacity: 1; } 100% { transform: translateX(30px); opacity: 0; } }
+        @keyframes svgPacketUp { 0% { transform: translateY(10px); opacity: 0;} 50% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+        @keyframes svgBounceOff { 0% { transform: translateX(0); opacity: 1;} 50% { transform: translateX(15px); opacity: 1; } 100% { transform: translateX(5px) translateY(15px); opacity: 0; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Interactive Tech Grid Background -->
+    <canvas id="interactive-canvas"></canvas>
+
+    <div class="content-layer">
+        
+        <!-- Top Menu Bar -->
+        <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b border-transparent bg-transparent" id="top-navbar">
+            <div class="max-w-6xl mx-auto px-6 py-4 flex justify-center md:justify-between items-center">
+                <!-- Logo -->
+                <a href="#home" class="hidden md:block text-2xl font-display font-bold text-white tracking-wide">
+                    Sai Kumar <span class="text-accent1">Koduri</span>
+                </a>
+                
+                <!-- Navigation Links -->
+                <div class="flex items-center gap-8 text-sm font-medium">
+                    <a href="#home" class="text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                        <i class="ph ph-house md:hidden text-2xl"></i>
+                        <span class="hidden md:block">Home</span>
+                    </a>
+                    <a href="#about" class="text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                        <i class="ph ph-user md:hidden text-2xl"></i>
+                        <span class="hidden md:block">About</span>
+                    </a>
+                    <a href="#experience" class="text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                        <i class="ph ph-briefcase md:hidden text-2xl"></i>
+                        <span class="hidden md:block">Experience</span>
+                    </a>
+                    <a href="#projects" class="text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                        <i class="ph ph-code md:hidden text-2xl"></i>
+                        <span class="hidden md:block">Projects</span>
+                    </a>
+                    <a href="#contact" class="text-zinc-400 hover:text-white transition-colors flex items-center gap-2">
+                        <i class="ph ph-paper-plane-tilt md:hidden text-2xl"></i>
+                        <span class="hidden md:block">Contact</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="min-h-screen flex flex-col justify-center items-center px-6 relative">
+            <div class="max-w-5xl w-full text-center z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface/80 border border-white/5 text-sm font-medium mb-8 gs-reveal">
+                    <span class="w-2 h-2 rounded-full bg-accent1 animate-pulse"></span>
+                    Available for new opportunities
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-bold leading-tight tracking-tight mb-6 gs-reveal">
+                    Building scalable <br />
+                    <span class="text-gradient">networks & architectures.</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 gs-reveal min-h-[90px] md:min-h-[60px]">
+                    <span id="typewriter-text"></span><span id="cursor" class="text-accent1 inline-block font-bold ml-1">|</span>
+                </p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 gs-reveal">
+                    <a href="#projects" class="px-8 py-4 bg-white text-base font-medium rounded-full hover:bg-zinc-200 transition-colors flex items-center gap-2">
+                        View Work <i class="ph ph-arrow-down-right"></i>
+                    </a>
+                    <a href="resume.pdf" target="_blank" class="px-8 py-4 bg-surface border border-white/10 text-white font-medium rounded-full hover:bg-surface2 transition-colors flex items-center gap-2">
+                        Download Resume <i class="ph ph-file-pdf"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Box About & Skills Section -->
+        <section id="about" class="py-24 px-6 relative">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-display font-bold mb-12 gs-title">Overview & Skills</h2>
+                
+                <!-- Bento Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-[200px]">
+                    
+                    <!-- Bio Box (Spans 2x2 on large screens) -->
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-2 p-8 flex flex-col justify-between glow-hover gs-bento">
+                        <div>
+                            <i class="ph ph-quotes text-4xl text-accent2 mb-4"></i>
+                            <h3 class="text-2xl font-display font-bold mb-4">About Me</h3>
+                            <p class="text-zinc-400 text-lg leading-relaxed">
+                                I am a Network Engineer with over 4 years of experience delivering available, secure, and scalable solutions across banking, industrial, and e-commerce environments. I specialize in network security, cloud networking (AWS VPC), and Python-based automation to drive up to a 40% improvement in deployment efficiency.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-4 mt-6">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-accent2 to-accent3 flex items-center justify-center font-display font-bold text-xl">
+                                SK
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Sai Kumar Koduri</p>
+                                <p class="text-sm text-zinc-500">M.S. Technology Management</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stat Box -->
+                    <div class="bento-card p-8 flex flex-col items-center justify-center text-center glow-hover gs-bento">
+                        <h4 class="text-6xl font-display font-bold text-accent1 mb-2">4+</h4>
+                        <p class="text-zinc-400 font-medium">Years of<br>Experience</p>
+                    </div>
+
+                    <!-- Contact Mini Box -->
+                    <div class="bento-card p-8 flex flex-col justify-center items-center group glow-hover gs-bento relative overflow-hidden">
+                        <div class="absolute inset-0 bg-accent2/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+                        <i class="ph ph-envelope-simple text-4xl mb-3 text-white relative z-10"></i>
+                        <a href="mailto:saikumar.koduril9@gmail.com" class="text-lg font-medium relative z-10 hover:text-accent2 transition-colors">Let's Talk</a>
+                    </div>
+
+                    <!-- Skills Box (Spans 2 columns) -->
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 p-8 flex flex-col justify-center glow-hover gs-bento">
+                        <h3 class="text-xl font-display font-bold mb-6">Technical Arsenal</h3>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">Python & Bash</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">AWS VPC & Azure</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">BGP, OSPF, EIGRP</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">Cisco & Juniper</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">Firewalls & VPN</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">Ansible & Netmiko</span>
+                            <span class="px-4 py-2 bg-surface2 rounded-full text-sm font-medium border border-white/5">Wireshark & SNMP</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Stack Section -->
+        <section id="experience" class="py-24 px-6 relative">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-display font-bold mb-16 text-center gs-title">Professional Journey</h2>
+                
+                <div class="space-y-6">
+                    
+                    <!-- Job Card 1 -->
+                    <div class="bento-card p-8 group hover:-translate-y-1 transition-transform duration-300 gs-exp border-l-4 border-l-accent1">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
+                            <div class="flex items-center gap-4">
+                                <!-- Animated Server Rack Clipart -->
+                                <div class="w-16 h-16 shrink-0 bg-accent1/10 rounded-xl flex items-center justify-center border border-accent1/20">
+                                    <svg viewBox="0 0 100 100" class="w-10 h-10 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]">
+                                        <rect x="20" y="20" width="60" height="15" rx="2" fill="#f59e0b" />
+                                        <rect x="20" y="45" width="60" height="15" rx="2" fill="#f59e0b" />
+                                        <rect x="20" y="70" width="60" height="15" rx="2" fill="#f59e0b" />
+                                        <circle cx="30" cy="27.5" r="3" fill="#fff" style="animation: svgBlink 1s infinite" />
+                                        <circle cx="30" cy="52.5" r="3" fill="#fff" style="animation: svgBlink 1s infinite 0.3s" />
+                                        <circle cx="30" cy="77.5" r="3" fill="#fff" style="animation: svgBlink 1s infinite 0.6s" />
+                                        <line x1="70" y1="27.5" x2="50" y2="27.5" stroke="#fff" stroke-width="2" />
+                                        <line x1="70" y1="52.5" x2="50" y2="52.5" stroke="#fff" stroke-width="2" />
+                                        <line x1="70" y1="77.5" x2="50" y2="77.5" stroke="#fff" stroke-width="2" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold font-display text-white">Network Engineer</h3>
+                                    <p class="text-accent1 font-medium text-lg mt-1">U.S. Bancorp</p>
+                                </div>
+                            </div>
+                            <div class="px-4 py-2 bg-surface2 rounded-full text-sm text-zinc-300 border border-white/5 whitespace-nowrap">
+                                April 2025 - Present
+                            </div>
+                        </div>
+                        <ul class="space-y-3 text-zinc-400">
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Architected high-availability network infrastructure using TCP/IP and VLAN segmentation for core banking systems.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Automated network provisioning using Python, Ansible, Netmiko, and Paramiko across hybrid AWS environments, improving deployment efficiency by 40%.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Diagnosed latency issues using Wireshark and enforced QoS policies, reducing network latency by 35%.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Job Card 2 -->
+                    <div class="bento-card p-8 group hover:-translate-y-1 transition-transform duration-300 gs-exp">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
+                            <div class="flex items-center gap-4">
+                                <!-- Animated Router Clipart -->
+                                <div class="w-16 h-16 shrink-0 bg-accent2/10 rounded-xl flex items-center justify-center border border-accent2/20">
+                                    <svg viewBox="0 0 100 100" class="w-10 h-10 drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]">
+                                        <rect x="20" y="50" width="60" height="30" rx="4" fill="#8b5cf6" />
+                                        <path d="M 30 50 L 30 20 M 70 50 L 70 20" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round"/>
+                                        <circle cx="30" cy="20" r="4" fill="#fff" style="animation: svgBlink 1.5s infinite" />
+                                        <circle cx="70" cy="20" r="4" fill="#fff" style="animation: svgBlink 1.5s infinite 0.5s" />
+                                        <path d="M 40 40 Q 50 30 60 40" stroke="#fff" stroke-width="2" fill="none" style="animation: svgBlink 2s infinite" />
+                                        <path d="M 35 30 Q 50 15 65 30" stroke="#fff" stroke-width="2" fill="none" style="animation: svgBlink 2s infinite 0.5s" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold font-display text-white">Network Engineer</h3>
+                                    <p class="text-accent2 font-medium text-lg mt-1">Emerson Electric</p>
+                                </div>
+                            </div>
+                            <div class="px-4 py-2 bg-surface2 rounded-full text-sm text-zinc-300 border border-white/5 whitespace-nowrap">
+                                Aug 2024 - March 2025
+                            </div>
+                        </div>
+                        <ul class="space-y-3 text-zinc-400">
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Deployed scalable solutions for industrial automation, increasing reliability by 28% and administering operations using Juniper devices.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Mitigated network downtime caused by broadcast storms via STP enhancements and VLANs, reducing incidents by 32%.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Job Card 3 -->
+                    <div class="bento-card p-8 group hover:-translate-y-1 transition-transform duration-300 gs-exp">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
+                            <div class="flex items-center gap-4">
+                                <!-- Animated Security Shield Clipart -->
+                                <div class="w-16 h-16 shrink-0 bg-accent3/10 rounded-xl flex items-center justify-center border border-accent3/20">
+                                    <svg viewBox="0 0 100 100" class="w-10 h-10 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]" style="animation: svgFloat 4s ease-in-out infinite">
+                                        <path d="M 50 10 L 80 25 L 80 50 C 80 75 50 90 50 90 C 50 90 20 75 20 50 L 20 25 Z" fill="#f43f5e" />
+                                        <circle cx="50" cy="45" r="10" fill="#fff" />
+                                        <path d="M 50 45 L 50 65" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold font-display text-white">Networking Engineer</h3>
+                                    <p class="text-accent3 font-medium text-lg mt-1">Cognizant</p>
+                                </div>
+                            </div>
+                            <div class="px-4 py-2 bg-surface2 rounded-full text-sm text-zinc-300 border border-white/5 whitespace-nowrap">
+                                March 2021 - June 2023
+                            </div>
+                        </div>
+                        <ul class="space-y-3 text-zinc-400">
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Eliminated recurring connectivity issues by redesigning IP addressing schemes and subnetting strategies, reducing incident frequency by 30%.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Hardened network security via ACLs, NAT, and VPN tunnels while automating configuration tasks in Linux using Python and Ansible.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Job Card 4 -->
+                    <div class="bento-card p-8 group hover:-translate-y-1 transition-transform duration-300 gs-exp">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
+                            <div class="flex items-center gap-4">
+                                <!-- Animated Load Balancer Clipart -->
+                                <div class="w-16 h-16 shrink-0 bg-surface2/80 rounded-xl flex items-center justify-center border border-white/10">
+                                    <svg viewBox="0 0 100 100" class="w-10 h-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
+                                        <rect x="40" y="10" width="20" height="20" rx="3" fill="#fafafa" />
+                                        <path d="M 50 30 L 50 50 M 50 50 L 25 70 M 50 50 L 75 70" stroke="#fafafa" stroke-width="3" />
+                                        <rect x="15" y="70" width="20" height="20" rx="3" fill="#8b5cf6" />
+                                        <rect x="65" y="70" width="20" height="20" rx="3" fill="#f59e0b" />
+                                        <circle cx="50" cy="40" r="4" fill="#f43f5e" style="animation: svgPacketUp 1s infinite linear reverse" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold font-display text-white">Network Engineer</h3>
+                                    <p class="text-zinc-300 font-medium text-lg mt-1">Flipkart</p>
+                                </div>
+                            </div>
+                            <div class="px-4 py-2 bg-surface2 rounded-full text-sm text-zinc-300 border border-white/5 whitespace-nowrap">
+                                Nov 2018 - June 2019
+                            </div>
+                        </div>
+                        <ul class="space-y-3 text-zinc-400">
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Optimized e-commerce network performance, improving application response time by 25% during peak traffic.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="ph ph-check-circle text-accent2 mt-1 text-lg shrink-0"></i>
+                                <span>Resolved bandwidth congestion via traffic shaping and load balancing, increasing overall throughput by 30%.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="bento-card p-8 group hover:-translate-y-1 transition-transform duration-300 gs-exp border-l-4 border-l-accent3">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-accent3/10 rounded-xl flex items-center justify-center text-accent3 text-2xl">
+                                <i class="ph ph-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold font-display text-white">M.S. in Technology Management</h3>
+                                <p class="text-zinc-400 text-lg mt-1">Lindsey Wilson College &bull; August 2023 - May 2025</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Grid Section (3D Tilt Effect) -->
+        <section id="projects" class="py-24 px-6 relative">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-display font-bold mb-4 gs-title">Key Initiatives</h2>
+                <p class="text-zinc-400 mb-12 text-lg gs-title">Major architectural and automation deployments from my career.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <!-- Project 1 -->
+                    <div class="bento-card overflow-hidden group cursor-pointer gs-project tilt-card" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+                        <!-- Animated Cloud Infrastructure Box -->
+                        <div class="h-64 bg-surface2 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-accent2/20 to-accent3/20 mix-blend-overlay"></div>
+                            <div class="absolute inset-0 flex items-center justify-center p-8">
+                                <svg viewBox="0 0 200 100" class="w-full h-full drop-shadow-[0_0_15px_rgba(139,92,246,0.5)] group-hover:scale-105 transition-transform duration-500">
+                                    <rect x="40" y="80" width="30" height="15" rx="3" fill="#27272a" stroke="#8b5cf6" stroke-width="2"/>
+                                    <rect x="130" y="80" width="30" height="15" rx="3" fill="#27272a" stroke="#8b5cf6" stroke-width="2"/>
+                                    <path d="M 55 80 L 55 50 L 100 50 L 100 40" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" style="animation: svgPacketDash 1s linear infinite"/>
+                                    <path d="M 145 80 L 145 50 L 100 50" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" style="animation: svgPacketDash 1s linear infinite reverse"/>
+                                    <path d="M 70 40 C 70 20 130 20 130 40 C 150 40 150 65 130 65 L 70 65 C 50 65 50 40 70 40 Z" fill="#8b5cf6" opacity="0.9"/>
+                                    <circle cx="100" cy="45" r="5" fill="#fff" style="animation: svgBlink 2s infinite" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-2xl font-display font-bold mb-3 text-white group-hover:text-accent2 transition-colors">Automated Cloud Infrastructure</h3>
+                            <p class="text-zinc-400 mb-6 line-clamp-3">Spearheaded the automation of network provisioning and configuration across hybrid AWS VPC environments. Decreased deployment time drastically while mitigating human error during core banking updates.</p>
+                            <div class="flex gap-3 flex-wrap">
+                                <span class="text-xs font-mono text-accent1 bg-accent1/10 px-3 py-1 rounded-full">Python</span>
+                                <span class="text-xs font-mono text-accent2 bg-accent2/10 px-3 py-1 rounded-full">Ansible</span>
+                                <span class="text-xs font-mono text-accent3 bg-accent3/10 px-3 py-1 rounded-full">AWS VPC</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="bento-card overflow-hidden group cursor-pointer gs-project tilt-card" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+                        <!-- Animated Network Hardening Box -->
+                        <div class="h-64 bg-surface2 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-accent1/20 to-accent2/20 mix-blend-overlay"></div>
+                            <div class="absolute inset-0 flex items-center justify-center p-8">
+                                <svg viewBox="0 0 200 100" class="w-full h-full drop-shadow-[0_0_15px_rgba(244,63,94,0.5)] group-hover:scale-105 transition-transform duration-500">
+                                    <circle cx="30" cy="30" r="6" fill="#f59e0b" />
+                                    <circle cx="30" cy="70" r="6" fill="#f59e0b" />
+                                    <line x1="30" y1="30" x2="80" y2="50" stroke="#f59e0b" stroke-width="2" />
+                                    <line x1="30" y1="70" x2="80" y2="50" stroke="#f59e0b" stroke-width="2" />
+                                    
+                                    <path d="M 90 20 L 110 20 L 110 80 L 90 80 Z" fill="#f43f5e" />
+                                    <path d="M 85 25 L 115 25 M 85 45 L 115 45 M 85 65 L 115 65" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                                    
+                                    <circle cx="170" cy="50" r="8" fill="#8b5cf6" style="animation: svgBlink 2s infinite"/>
+                                    <line x1="110" y1="50" x2="170" y2="50" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4,4" style="animation: svgPacketDash 1s linear infinite reverse"/>
+
+                                    <circle cx="60" cy="40" r="4" fill="#ef4444" style="animation: svgBounceOff 1.5s infinite" />
+                                    <circle cx="130" cy="50" r="4" fill="#22c55e" style="animation: svgPacketMove 1.5s infinite 0.5s" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-2xl font-display font-bold mb-3 text-white group-hover:text-accent1 transition-colors">Industrial Network Hardening</h3>
+                            <p class="text-zinc-400 mb-6 line-clamp-3">Redesigned the security architecture and traffic flow for manufacturing operations. Configured Firewalls, ACLs, and IDS/IPS to protect data transmission, driving a 32% reduction in major network incidents.</p>
+                            <div class="flex gap-3 flex-wrap">
+                                <span class="text-xs font-mono text-accent1 bg-accent1/10 px-3 py-1 rounded-full">Juniper / Cisco</span>
+                                <span class="text-xs font-mono text-accent2 bg-accent2/10 px-3 py-1 rounded-full">VPN & Firewalls</span>
+                                <span class="text-xs font-mono text-white bg-white/10 px-3 py-1 rounded-full">VLAN Security</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / Contact -->
+        <footer id="contact" class="py-20 border-t border-white/5 relative bg-base">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <h2 class="text-4xl font-display font-bold mb-6">Let's build something together.</h2>
+                <p class="text-zinc-400 mb-10 max-w-lg mx-auto">Feel free to reach out if you're looking for an experienced network engineer to solve complex architectural challenges.</p>
+                
+                <a href="mailto:saikumar.koduril9@gmail.com" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-base font-bold rounded-full hover:bg-accent1 hover:text-white transition-colors mb-16">
+                    Say Hello <i class="ph ph-paper-plane-tilt"></i>
+                </a>
+
+                <div class="flex justify-center gap-6 mb-8">
+                    <a href="https://www.linkedin.com/in/saikumar-koduri-5a95" target="_blank" class="w-12 h-12 rounded-full bg-surface border border-white/5 flex items-center justify-center text-xl text-zinc-400 hover:text-white hover:border-accent2 transition-all">
+                        <i class="ph ph-linkedin-logo"></i>
+                    </a>
+                    <a href="tel:3853515933" class="w-12 h-12 rounded-full bg-surface border border-white/5 flex items-center justify-center text-xl text-zinc-400 hover:text-white hover:border-accent2 transition-all">
+                        <i class="ph ph-phone"></i>
+                    </a>
+                </div>
+
+                <p class="text-zinc-600 text-sm">&copy; 2026 Sai Kumar Koduri. Crafted with code.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- 1. Interactive Tech Grid Background ---
+        const canvas = document.getElementById('interactive-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let mouse = { x: -1000, y: -1000 };
+        let particles = [];
+        
+        // Color palette matching the theme
+        const colors = ['#8b5cf6', '#f59e0b', '#f43f5e'];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            createGrid();
+        }
+
+        class Point {
+            constructor(x, y) {
+                this.baseX = x;
+                this.baseY = y;
+                this.x = x;
+                this.y = y;
+                this.size = 1.5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.angle = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                // Subtle floating movement
+                this.angle += 0.015;
+                let floatX = this.baseX + Math.cos(this.angle) * 8;
+                let floatY = this.baseY + Math.sin(this.angle) * 8;
+
+                // Interactive Mouse Physics
+                let dx = mouse.x - floatX;
+                let dy = mouse.y - floatY;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 160) {
+                    let force = (160 - distance) / 160;
+                    // Push points away slightly
+                    this.x = floatX - dx * force * 0.3;
+                    this.y = floatY - dy * force * 0.3;
+                    this.size = 1.5 + force * 2.5;
+                } else {
+                    this.x = floatX;
+                    this.y = floatY;
+                    this.size = 1.5;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.size > 1.6 ? this.color : 'rgba(255, 255, 255, 0.15)';
+                ctx.fill();
+            }
+        }
+
+        function createGrid() {
+            particles = [];
+            let spacing = 50; // Distance between grid points
+            for (let x = -spacing; x <= width + spacing; x += spacing) {
+                for (let y = -spacing; y <= height + spacing; y += spacing) {
+                    particles.push(new Point(x, y));
+                }
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Draw connecting interactive lines to the mouse
+                let dx = mouse.x - particles[i].x;
+                let dy = mouse.y - particles[i].y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist < 140) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = particles[i].color;
+                    ctx.globalAlpha = 1 - (dist / 140);
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+        });
+
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+
+        initCanvas();
+        animateCanvas();
+
+        // --- 2. GSAP Animations (Scale & Fade instead of scrollytelling) ---
+        gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+        // Hero Typewriter Effect
+        const typeText = "Hi, I'm Sai Kumar Koduri, a Network Engineer specializing in routing, switching, cloud environments, and Python-based automation.";
+        
+        // Cursor blink animation
+        gsap.to("#cursor", { opacity: 0, ease: "steps(1)", repeat: -1, duration: 0.5 });
+
+        // Typewriter timeline
+        const typeTl = gsap.timeline({ repeat: -1 });
+        typeTl.to("#typewriter-text", { text: { value: typeText }, duration: 3.5, ease: "none", delay: 1 })
+              .to({}, { duration: 4 }) // Wait for 4 seconds
+              .set("#typewriter-text", { text: "" }); // Clear everything instantly
+
+        // Initial Hero Reveal
+        gsap.fromTo(".gs-reveal", 
+            { y: 50, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1, stagger: 0.15, ease: "power3.out", delay: 0.2 }
+        );
+
+        // Section Titles
+        gsap.utils.toArray(".gs-title").forEach(title => {
+            gsap.fromTo(title,
+                { opacity: 0, x: -30 },
+                { opacity: 1, x: 0, duration: 0.8, ease: "power2.out",
+                  scrollTrigger: { trigger: title, start: "top 85%" }
+                }
+            );
+        });
+
+        // Bento Grid Items (Staggered Pop-in)
+        gsap.fromTo(".gs-bento",
+            { opacity: 0, scale: 0.9, y: 20 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.2)",
+              scrollTrigger: { trigger: "#about", start: "top 70%" }
+            }
+        );
+
+        // Experience Cards (Slide up)
+        gsap.utils.toArray(".gs-exp").forEach((card, i) => {
+            gsap.fromTo(card,
+                { opacity: 0, y: 40 },
+                { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", delay: i * 0.1,
+                  scrollTrigger: { trigger: "#experience", start: "top 75%" }
+                }
+            );
+        });
+
+        // Project Cards
+        gsap.utils.toArray(".gs-project").forEach((card, i) => {
+            gsap.fromTo(card,
+                { opacity: 0, scale: 0.95 },
+                { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out",
+                  scrollTrigger: { trigger: card, start: "top 85%" }
+                }
+            );
+        });
+
+        // --- 3. Interactive Sticky Top Navbar logic ---
+        const navbar = document.getElementById('top-navbar');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                // Scrolled down: Add glassmorphism background and border
+                navbar.classList.add('bg-surface/90', 'backdrop-blur-md', 'border-white/10', 'shadow-lg');
+                navbar.classList.remove('bg-transparent', 'border-transparent');
+            } else {
+                // Top of page: Transparent
+                navbar.classList.remove('bg-surface/90', 'backdrop-blur-md', 'border-white/10', 'shadow-lg');
+                navbar.classList.add('bg-transparent', 'border-transparent');
+            }
+        });
+
+    </script>
+</body>
+</html>
